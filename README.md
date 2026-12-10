@@ -95,7 +95,7 @@ pixi install -e inferencing
 apptainer build model.sif apptainer.def
 ```
 
-Run the available applications with `apptainer run-help` to see their arguments. GPU inference requires `--nv` and access to the source data/model paths used at build time.
+Run the available applications with `apptainer run-help` to see their arguments. GPU inference requires `--nv` and access to the source data/model paths used at build time. A generalized batch example is available in `scripts/run_batch_inference.sh`; replace its path and file-pattern placeholders before running.
 
 ## License
 
