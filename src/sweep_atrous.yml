@@ -1,0 +1,65 @@
+# Proper Bayesian sweep for the atrous-bottleneck UNetTwoHead.
+# bottleneck_dilation explored jointly with the hyperparameters it interacts with.
+project: adipocyte-segmentation-if-dist-atrous
+entity: mcom_unibas
+program: src/train.py
+method: bayes
+
+metric:
+  name: val_iou
+  goal: maximize
+
+run_cap: 100
+
+parameters:
+  # ---- architecture ----
+  bottleneck_dilation:
+    values: [1, 2, 4, 6]          # 1 = plain baseline; >1 = atrous
+  base_channels:
+    values: [32, 64]
+  norm:
+    values: ["bn", "in"]
+
+  # ---- loss ----
+  loss_mix:
+    values: ["jaccard+focal", "dice+tversky"]
+  lambda_dist:
+    distribution: log_uniform_values
+    min: 0.2
+    max: 2.0
+  dist_beta:
+    values: [0.25, 0.5, 1.0, 2.0]
+
+  # ---- optimization ----
+  optimizer:
+    value: "adamw"
+  lr:
+    distribution: log_uniform_values
+    min: 0.00003
+    max: 0.002
+  weight_decay:
+    distribution: log_uniform_values
+    min: 0.0000001
+    max: 0.003
+  batch_size:
+    values: [64, 128]
+
+  # ---- augmentation ----
+  augment_intensity:
+    values: ["medium", "aggressive"]
+
+  # ---- fixed ----
+  in_channels:         {value: 1}
+  distance_activation: {value: "sigmoid"}
+  grad_accum:          {value: 1}
+  max_epochs:          {value: 50}
+  dataset_variant:     {value: "dapi"}
+  tile_size:           {value: 512}
+  precision:           {value: "bf16-mixed"}
+  num_workers:         {value: 4}
+  log_examples_every:  {value: 2}
+
+early_terminate:
+  type: hyperband
+  min_iter: 20
+  max_iter: 50

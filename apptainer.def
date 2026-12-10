@@ -1,0 +1,61 @@
+Bootstrap: localimage
+From: apptainer/python_3.12.12.sif
+
+%labels
+    Description Adipocyte ONNX inference (2-head atrous, zuxh1coo) + SpatialData integration (offline, GPU)
+
+%environment
+    export PYTHONUNBUFFERED=1
+    export PATH=/opt/env/bin:$PATH
+    # conda CUDA runtime + cuDNN 9 live in the env; ORT needs them on the loader path
+    export LD_LIBRARY_PATH=/opt/env/lib:$LD_LIBRARY_PATH
+
+%files
+    # Prebuilt pixi inferencing env (CUDA-12 ORT wheel + pytorch-gpu cuda129 + libcudnn 9.10)
+    .pixi/envs/inferencing /opt/env
+
+    # Scripts
+    src/run_onnx.py      /app/run_onnx.py
+    src/tif2sdata.py     /app/tif2sdata.py
+    src/run_pipeline.py  /app/run_pipeline.py
+    src/inspect_zarr.py  /app/inspect_zarr.py
+
+    # ONNX model is intentionally kept out of git and supplied locally at build time.
+    artifacts/model.onnx /app/models/model.onnx
+
+# ----------------------------------------------------------------------------
+%apprun inspect
+    exec /opt/env/bin/python /app/inspect_zarr.py "$@"
+%apphelp inspect
+    List images / labels / shapes / points / tables in a SpatialData zarr.
+    Use this to identify the DAPI channel before running 'pipeline'.
+
+# ----------------------------------------------------------------------------
+%apprun infer
+    exec /opt/env/bin/python /app/run_onnx.py \
+        --model-onnx /app/models/model.onnx "$@"
+%apphelp infer
+    Run ONNX inference on a WSI TIFF -> instance segmentation.
+
+# ----------------------------------------------------------------------------
+%apprun to-sdata
+    exec /opt/env/bin/python /app/tif2sdata.py "$@"
+%apphelp to-sdata
+    Add an instance mask + per-cell features to an existing SpatialData zarr.
+
+# ----------------------------------------------------------------------------
+%apprun pipeline
+    exec /opt/env/bin/python /app/run_pipeline.py \
+        --model-onnx /app/models/model.onnx "$@"
+%apphelp pipeline
+    End-to-end on a SpatialData zarr (Xenium + proseg), written INTO that zarr:
+      1. DAPI from images/morphology_focus channel 0 -> ONNX inference
+      2. Merge with proseg polygons (shapes/cell_boundaries_proseg);
+         adipocytes have priority, overlapping cells are clipped
+      3. Recount transcripts (points/transcripts) per merged cell
+    Adds: labels/adipocytes, tables/adipocyte_table,
+          labels/cell_labels_merged, tables/table_merged
+    Existing elements are not modified. Re-run needs --overwrite.
+    Unknown options are forwarded to run_onnx.py, e.g.
+      --sigma 10 --min-distance 100 --tissue-close-radius 50
+    Requires write permission on the zarr and --nv for GPU.

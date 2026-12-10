@@ -1,0 +1,20 @@
+# Environment and local configuration
+.env
+.pixi/
+.vscode/
+
+# Data, model weights, and run outputs
+data
+checkpoints/
+artifacts/
+wandb/
+*.ckpt
+*.pth
+*.onnx
+*.safetensors
+*.sif
+apptainer/
+
+# Python caches
+__pycache__/
+*.py[cod]
