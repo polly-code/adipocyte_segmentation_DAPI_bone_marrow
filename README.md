@@ -15,7 +15,26 @@ Code for training, exporting, and applying a two-head U-Net to segment adipocyte
 - `src/inspect_zarr.py`: inspect images, channels, labels, points, and tables in SpatialData.
 - `apptainer.def`: container definition for GPU ONNX inference and SpatialData integration.
 
-Training data, model weights, generated artifacts, and run logs are intentionally excluded from version control.
+Training data, model weights, generated artifacts, and run logs are intentionally excluded from version control. Released weights and the ONNX export are hosted on Hugging Face.
+
+## Model weights
+
+The `v1.0.0` model repository is available at:
+
+https://huggingface.co/butwhyy/adipocyte-segmentation-dapi-bone-marrow
+
+Load the PyTorch release from the code repository:
+
+```python
+from src.train import UNetTwoHead
+
+model = UNetTwoHead.from_pretrained(
+    "butwhyy/adipocyte-segmentation-dapi-bone-marrow",
+    revision="v1.0.0",
+)
+```
+
+The same repository provides `model.onnx` for ONNX Runtime inference. Download `model.onnx` directly or with the Hugging Face CLI, and pass its local path with `--model-onnx`.
 
 ## Requirements
 
@@ -105,4 +124,8 @@ Released under the MIT License. See `LICENSE`.
 
 ## Citation
 
-A Zenodo DOI will be added after the first GitHub release has been archived. Until then, cite version 1.0.0 using the metadata in `CITATION.cff`.
+Software archive: https://doi.org/10.5281/zenodo.25055530
+
+Model weights: https://huggingface.co/butwhyy/adipocyte-segmentation-dapi-bone-marrow
+
+Use the versioned release and the metadata in `CITATION.cff` when citing version 1.0.0.

@@ -32,6 +32,8 @@ torchvision = ">=0.21"
 segmentation-models-pytorch = ">=0.5,<0.6"
 onnx = ">=1.22.0,<2"
 onnxscript = ">=0.7.0,<0.8"
+huggingface_hub = "*"
+safetensors = "*"
 
 [feature.inferencing.dependencies]
 python = "<3.12.13"

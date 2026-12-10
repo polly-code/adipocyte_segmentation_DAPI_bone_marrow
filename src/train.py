@@ -21,6 +21,7 @@ from pytorch_lightning.loggers import WandbLogger
 
 import segmentation_models_pytorch as smp
 import wandb
+from huggingface_hub import PyTorchModelHubMixin
 
 from monai.data import Dataset as MonaiDataset, list_data_collate, set_track_meta
 from monai.transforms import (
@@ -126,7 +127,14 @@ class Up(nn.Module):
 # -------------------------
 # Two-head UNet (mask logits + distance)
 # -------------------------
-class UNetTwoHead(nn.Module):
+class UNetTwoHead(
+    nn.Module,
+    PyTorchModelHubMixin,
+    repo_url="https://github.com/polly-code/adipocyte_segmentation_DAPI_bone_marrow",
+    license="MIT",
+    pipeline_tag="image-segmentation",
+    tags=["instance-segmentation", "adipocyte", "dapi", "immunofluorescence"],
+):
     """
     Outputs:
       - mask_logits: (B,1,H,W) raw logits
