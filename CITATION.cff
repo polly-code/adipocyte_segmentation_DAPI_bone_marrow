@@ -4,6 +4,7 @@ title: "Adipocyte instance segmentation for DAPI immunofluorescence"
 version: 1.0.0
 date-released: "2026-12-10"
 license: MIT
+doi: "10.5281/zenodo.25055530"
 repository-code: "https://github.com/polly-code/adipocyte_segmentation_DAPI_bone_marrow"
 authors:
   - family-names: Kos

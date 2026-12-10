@@ -1,5 +1,7 @@
 # Adipocyte instance segmentation for DAPI immunofluorescence
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25055530.svg)](https://doi.org/10.5281/zenodo.25055530)
+
 Code for training, exporting, and applying a two-head U-Net to segment adipocyte instances from DAPI immunofluorescence images. The model predicts an adipocyte mask and a distance map; inference converts those predictions into instance labels with marker-controlled watershed. SpatialData utilities add the resulting labels and measurements to an existing Zarr store and can merge adipocytes with existing cell polygons and transcript assignments.
 
 ## Repository layout
